@@ -24,7 +24,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent2); box-sh
 .url-row input { font-size: 16px; padding: 14px 16px; }
 .file-btn { white-space: nowrap; display: flex; align-items: center; gap: 6px; padding: 0 16px; border: 1px dashed var(--line); border-radius: 12px; cursor: pointer; color: var(--muted); max-width: 220px; overflow: hidden; }
 .file-btn:hover { border-color: var(--accent2); color: var(--txt); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 18px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 input[type=range] { padding: 0; accent-color: var(--accent); height: 34px; background: none; border: 0; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -60,7 +60,7 @@ pre { max-height: 260px; overflow: auto; background: #07070c; padding: 12px; bor
 .btn.ghost { background: #ffffff10; border: 1px solid var(--line); }
 .btn.yt { background: #ff0033; }
 .btn:disabled { opacity: .5; }
-.clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+.clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 20px; }
 .clip { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
 .clip video { width: 100%; aspect-ratio: 9/16; background: #000; display: block; object-fit: contain; }
 .clip .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -82,3 +82,9 @@ footer .author { color: var(--txt); background: linear-gradient(135deg, var(--ac
 .sub-line .t { font-size: 12px; color: var(--muted); min-width: 38px; font-variant-numeric: tabular-nums; }
 .sub-line input { flex: 1; padding: 7px 10px; }
 #subs-dialog { width: min(640px, 94vw); }
+
+/* phones: never wider than the screen */
+html, body { max-width: 100%; overflow-x: hidden; }
+.grid > *, .field, .card, .clip { min-width: 0; }
+select, input { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 600px) { main { padding-left: 12px; padding-right: 12px; } .card { padding: 18px; } header { padding: 16px 14px; } }

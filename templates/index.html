@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ app_name }} — AI Shorts Maker</title>
+  <title>{{ app_name }}</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -21,7 +21,7 @@
     <div class="logo">✂</div>
     <div>
       <h1>{{ app_name }}</h1>
-      <p class="tag">Long video → viral 9:16 Shorts · 100% local · 100% free</p>
+      <p class="tag">Long video → viral Shorts</p>
     </div>
   </div>
   <div id="sys" class="sys"></div>
@@ -62,18 +62,18 @@
         <div class="field">
           <label class="lbl">Download quality (source)</label>
           <select name="source_quality">
-            <option value="2160" selected>4K (2160p) — best for crisp Shorts</option>
+            <option value="2160" selected>4K (2160p) — best</option>
             <option value="1440">2K (1440p)</option>
             <option value="1080">Full HD (1080p) — faster</option>
             <option value="720">HD (720p) — fastest</option>
-            <option value="0">Max available (8K if exists)</option>
+            <option value="0">Max available</option>
           </select>
         </div>
         <div class="field">
           <label class="lbl">Export quality (9:16 Short)</label>
           <select name="export_res">
             <option value="720">720 × 1280 (HD)</option>
-            <option value="1080" selected>1080 × 1920 (Full HD) — recommended</option>
+            <option value="1080" selected>1080 × 1920 (Full HD)</option>
             <option value="1440">1440 × 2560 (2K)</option>
             <option value="2160">2160 × 3840 (4K)</option>
           </select>
@@ -81,7 +81,7 @@
         <div class="field">
           <label class="lbl">Subtitle language</label>
           <select name="sub_lang">
-            <option value="auto" selected>Auto (English audio → English, Hindi audio → Hinglish)</option>
+            <option value="auto" selected>Auto (English → English, Hindi → Hinglish)</option>
             <option value="en">English</option>
             <option value="hinglish">Hinglish (Roman Hindi)</option>
           </select>
@@ -104,7 +104,7 @@
         <div class="field">
           <label class="lbl">9:16 framing</label>
           <select name="layout">
-            <option value="auto" selected>Auto (track speaker, else blur-fill)</option>
+            <option value="auto" selected>Auto (follow speaker)</option>
             <option value="face">Always follow speaker's face</option>
             <option value="center">Center crop</option>
             <option value="blur">Full frame + blurred background</option>
@@ -113,16 +113,16 @@
         <div class="field">
           <label class="lbl">AI accuracy (speech-to-text)</label>
           <select name="whisper_quality">
-            <option value="fast">Fast — quickest, rougher subtitles</option>
-            <option value="balanced" selected>Balanced — recommended (Hindi: turbo subtitles on chosen clips)</option>
-            <option value="best">Best — most careful subtitles (slower on CPU)</option>
+            <option value="fast">Fast — quickest</option>
+            <option value="balanced" selected>Balanced — recommended</option>
+            <option value="best">Best — most accurate (slower)</option>
           </select>
         </div>
       </div>
 
       <div class="preview-row">
         <div class="sub-preview" id="sub-preview"><span>THIS IS</span> <span class="act">HOW</span> <span>IT LOOKS</span></div>
-        <label class="check"><input type="checkbox" name="use_llm" value="1" checked> Use local AI (Ollama) to pick moments & write titles, if installed</label>
+        <input type="hidden" name="use_llm" value="1">
       </div>
 
       <button class="go" id="go" type="submit">⚡ Create Shorts</button>
@@ -190,11 +190,7 @@
   </form>
 </dialog>
 
-<footer>
-  <span>{{ app_name }} v{{ version }}</span> ·
-  <span>Developed by <b class="author">{{ author }}</b></span> ·
-  <span class="muted">Runs fully offline on your PC — powered by open-source yt-dlp, Whisper, FFmpeg & OpenCV</span>
-</footer>
+<footer>Developed by <b class="author">Piyush</b></footer>
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});</script>

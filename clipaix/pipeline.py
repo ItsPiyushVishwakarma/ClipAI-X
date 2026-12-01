@@ -75,6 +75,26 @@ def _worker():
 threading.Thread(target=_worker, daemon=True).start()
 
 
+def _load_previous_jobs():
+    """Finished Shorts survive an app restart (read back from output/<job>/clips.json)."""
+    for f in OUTPUT.glob("*/clips.json"):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            if d.get("status") != "done" and d.get("clips"):
+                d["status"] = "done"
+            job = Job(id=d["id"], params=d.get("params", {}), status="done", progress=100.0,
+                      stage="Done! Your Shorts are ready 🎉", logs=d.get("logs", []), clips=d.get("clips", []),
+                      meta=d.get("meta", {}))
+            for c in job.clips:
+                c["busy"] = False
+            JOBS.setdefault(job.id, job)
+        except Exception:
+            continue
+
+
+_load_previous_jobs()
+
+
 def _slug(text: str, n: int = 40) -> str:
     s = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip().lower()
     return re.sub(r"[\s_-]+", "-", s)[:n].strip("-") or "clip"

@@ -13,7 +13,7 @@ async function loadSystem() {
       [!!sys.ollama, sys.ollama ? `Local AI: ${sys.ollama}` : "Local AI: off (optional)"],
       [sys.youtube.signed_in, sys.youtube.signed_in ? "YouTube connected" : (sys.youtube.client_secret ? "YouTube: not signed in" : "YouTube: not set up")],
     ];
-    $("#sys").innerHTML = pills.map(([ok, t]) => `<span class="pill ${ok ? "ok" : "bad"}">${esc(t)}</span>`).join("");
+    $("#sys").innerHTML = sys.ffmpeg ? "" : `<span class="pill bad">FFmpeg missing — run setup</span>`;
   } catch (e) { /* server starting */ }
 }
 loadSystem();
@@ -38,7 +38,6 @@ $("#sub_style").addEventListener("change", (e) => { $("#sub-preview").className 
 $("#form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
-  if (!e.target.use_llm.checked) fd.set("use_llm", "0");
   if (!fd.get("url") && !$("#file").files.length) return alert("Paste a YouTube link or choose a video file.");
   if (!$("#file").files.length) fd.delete("file");
   $("#go").disabled = true; $("#go").textContent = "Uploading…";
@@ -224,5 +223,6 @@ async function openYt(job, index, el) {
 }
 
 // resume the last job after a page refresh
-const last = localStorage.getItem("clipaix_last_job");
+let last = new URLSearchParams(location.search).get("job");
+try { last = last || localStorage.getItem("clipaix_last_job"); } catch {}
 if (last) startPolling(last);
