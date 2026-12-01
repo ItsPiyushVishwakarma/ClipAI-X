@@ -27,7 +27,9 @@ UPLOADS: dict[str, dict] = {}
 # ---- optional password (set CLIPAIX_PASSWORD) — required whenever ClipAi-X is shared by a public link
 PASSWORD = os.environ.get("CLIPAIX_PASSWORD", "")
 LOGIN_PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClipAi-X — sign in</title><style>
+<title>ClipAi-X — sign in</title><link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b12"><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b12;color:#fff;font:16px system-ui,sans-serif}
 form{background:#15151f;border:1px solid #2a2a3a;border-radius:18px;padding:28px;width:min(340px,88vw)}
 h1{margin:0 0 4px;font-size:24px}p{color:#9a9ab0;margin:0 0 18px;font-size:14px}
@@ -43,11 +45,24 @@ button{border:0;color:#fff;font-weight:700;background:linear-gradient(90deg,#ff3
 def _require_password():
     from flask import session
 
-    if not PASSWORD or session.get("ok") or request.path in ("/login",):
+    if (not PASSWORD or session.get("ok") or request.path in ("/login", "/manifest.webmanifest", "/sw.js")
+            or request.path.startswith("/static/")):
         return None
     if request.path.startswith(("/api/", "/files/")):
         return jsonify({"error": "Please sign in again."}), 401
     return LOGIN_PAGE.replace("{msg}", ""), 401
+
+
+@app.get("/manifest.webmanifest")
+def manifest():  # "Add to Home Screen" on iPhone / Android
+    return send_from_directory(app.static_folder, "manifest.webmanifest", mimetype="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    r = send_from_directory(app.static_folder, "sw.js", mimetype="text/javascript")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
 
 
 @app.route("/login", methods=["GET", "POST"])

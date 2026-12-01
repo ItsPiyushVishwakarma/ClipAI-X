@@ -27,8 +27,13 @@ if errorlevel 1 (
 
 REM ---- 2. create a private Python 3.12 environment in .venv
 echo [1/3] Creating Python environment...
-%UV% venv .venv --python 3.12 --allow-existing
-if errorlevel 1 goto :fail
+if exist .venv\Scripts\python.exe (
+  echo       already there - updating packages only.
+  echo       Tip: close ClipAi-X ^(run.bat / share.bat windows^) before running setup.
+) else (
+  %UV% venv .venv --python 3.12
+  if errorlevel 1 goto :fail
+)
 
 REM ---- 3. install packages
 echo [2/3] Installing packages (first time takes a few minutes)...

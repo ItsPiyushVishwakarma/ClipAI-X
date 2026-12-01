@@ -9,3 +9,4 @@ requests>=2.31
 google-api-python-client>=2.120   # YouTube upload (optional)
 google-auth-oauthlib>=1.2
 google-auth-httplib2>=0.2
+qrcode>=7.4                      # QR code to open ClipAi-X on your phone

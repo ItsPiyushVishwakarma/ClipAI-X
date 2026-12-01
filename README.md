@@ -66,7 +66,16 @@ clips** with `large-v3-turbo` for accurate Hinglish subtitles. English words spo
 
 ## 📱 Use it from anywhere (phone & laptop), free
 
-### Option 1 — Google Colab (anyone, no install, free GPU)
+### Easiest — `share.bat` (any phone or laptop, nothing to install on the phone)
+1. On the PC with ClipAi-X, double-click **`share.bat`** (Mac/Linux: `./share.sh`).
+2. A page opens with a **QR code, a link and a password**. Scan the QR code with your phone camera, enter the password.
+3. Optional: in Safari tap **Share → Add to Home Screen** (Android Chrome: **⋮ → Install app**) to get a ClipAi-X app icon.
+
+Uses a free Cloudflare secure link (downloaded once from github.com/cloudflare). Keep the PC on and the share window open;
+the link changes every time you start sharing. The password is in `credentials/share_password.txt` (change it any time).
+Video files uploaded through the link are limited to ~100 MB (YouTube links have no limit).
+
+### Google Colab (no PC needed, free GPU)
 1. Open the notebook: **Open in Colab** badge at the top (or upload `ClipAi-X_Colab.ipynb` to <https://colab.research.google.com>).
 2. **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**.
 3. Step 3 prints a **share link, QR code and password** → open it on **any phone or laptop** (scan the QR code).
@@ -77,10 +86,11 @@ clips** with `large-v3-turbo` for accurate Hinglish subtitles. English words spo
 Free Colab sessions end after inactivity / a few hours — just run again. Tick *SAVE_TO_DRIVE* to keep Shorts in Google Drive.
 If YouTube links fail with *"confirm you're not a bot"* (common on cloud servers), upload a `cookies.txt` in step 2 or use a local video file.
 
-### Option 2 — Your own PC, private, from anywhere (Tailscale)
+### Tailscale (private, only your own devices, fixed link)
 1. Install **Tailscale** (free) on this PC and on your phone/laptop, sign in with the same account: <https://tailscale.com/download>
 2. Double-click **`remote.bat`** → it starts ClipAi-X and prints a private `https://<your-pc>.ts.net` link.
-3. Open that link on your phone (Tailscale app ON). Only your own devices can open it. Keep the PC on.
+3. Open that link in **Safari / Chrome** on your phone (Tailscale app must show *Connected*). Only your own devices can
+   open it. Keep the PC on. Because this link never changes, it's the best one for **Add to Home Screen**.
 
 Tip: set `CLIPAIX_PASSWORD=yourpassword` before starting ClipAi-X to require a password on any setup.
 
@@ -167,6 +177,7 @@ ClipAi-X/
 │  └─ pipeline.py       # job queue tying it all together
 ├─ templates/ static/   # UI
 ├─ setup.bat run.bat    # Windows one-click
+├─ share.bat            # link + QR code + password for any phone / laptop
 ├─ remote.bat           # use it from your phone via Tailscale
 ├─ ClipAi-X_Colab.ipynb # run free on Google Colab GPU
 ├─ setup.sh run.sh      # macOS / Linux
@@ -180,6 +191,7 @@ ClipAi-X/
 * **Subtitles look like Urdu or wrong language** — pick the language manually (English / Hinglish) instead of Auto.
 * **Songs / rap with heavy beats** — speech AI is less accurate over loud music; use *✏ Subtitles* on a Short to correct words before posting.
 * **Too slow** — use AI accuracy *Fast*, download quality 1080p, export 1080p.
+* **Setup says "Access is denied" for python.exe** — ClipAi-X is still open; close the run.bat / share.bat windows and run setup again.
 * **Port in use** — set `CLIPAIX_PORT=7861` before `run.bat`.
 
 Only clip videos you own or have permission to reuse. Respect YouTube's Terms of Service and creators' copyright.
