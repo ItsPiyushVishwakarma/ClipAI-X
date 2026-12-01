@@ -20,8 +20,51 @@ from clipaix.utils import OUTPUT, ffmpeg, nvenc_available
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 ** 3  # allow big local video files
+app.secret_key = os.urandom(32)
 
 UPLOADS: dict[str, dict] = {}
+
+# ---- optional password (set CLIPAIX_PASSWORD) — required whenever ClipAi-X is shared by a public link
+PASSWORD = os.environ.get("CLIPAIX_PASSWORD", "")
+LOGIN_PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipAi-X — sign in</title><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b12;color:#fff;font:16px system-ui,sans-serif}
+form{background:#15151f;border:1px solid #2a2a3a;border-radius:18px;padding:28px;width:min(340px,88vw)}
+h1{margin:0 0 4px;font-size:24px}p{color:#9a9ab0;margin:0 0 18px;font-size:14px}
+input,button{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;font-size:16px}
+input{background:#0b0b12;border:1px solid #2a2a3a;color:#fff;margin-bottom:12px}
+button{border:0;color:#fff;font-weight:700;background:linear-gradient(90deg,#ff3d7f,#7b5cff)}.e{color:#ff6b8a}
+</style></head><body><form method="post" action="/login"><h1>✂ ClipAi-X</h1><p>Developed by Piyush</p>
+{msg}<input type="password" name="password" placeholder="Password" autofocus required>
+<button>Open ClipAi-X</button></form></body></html>"""
+
+
+@app.before_request
+def _require_password():
+    from flask import session
+
+    if not PASSWORD or session.get("ok") or request.path in ("/login",):
+        return None
+    if request.path.startswith(("/api/", "/files/")):
+        return jsonify({"error": "Please sign in again."}), 401
+    return LOGIN_PAGE.replace("{msg}", ""), 401
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    import hmac
+    import time
+
+    from flask import redirect, session
+
+    if request.method == "POST":
+        if PASSWORD and hmac.compare_digest(request.form.get("password", ""), PASSWORD):
+            session["ok"] = True
+            session.permanent = True
+            return redirect("/")
+        time.sleep(1.0)  # slow down guessing
+        return LOGIN_PAGE.replace("{msg}", '<p class="e">Wrong password.</p>'), 401
+    return LOGIN_PAGE.replace("{msg}", "")
 
 
 @app.route("/")

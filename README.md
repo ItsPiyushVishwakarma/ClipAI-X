@@ -69,7 +69,10 @@ clips** with `large-v3-turbo` for accurate Hinglish subtitles. English words spo
 ### Option 1 — Google Colab (anyone, no install, free GPU)
 1. Open the notebook: **Open in Colab** badge at the top (or upload `ClipAi-X_Colab.ipynb` to <https://colab.research.google.com>).
 2. **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**.
-3. Tap **Open ClipAi-X** in step 3. Works in phone browsers too (Colab in Chrome/Safari, same Google account).
+3. Step 3 prints a **share link, QR code and password** → open it on **any phone or laptop** (scan the QR code).
+   Set your own `PASSWORD` in step 3 or leave it empty for a random one. Anyone with the link *and* password can use
+   your session, so share it only with people you trust. Local video uploads through the share link are limited to ~100 MB
+   (YouTube links have no limit).
 
 Free Colab sessions end after inactivity / a few hours — just run again. Tick *SAVE_TO_DRIVE* to keep Shorts in Google Drive.
 If YouTube links fail with *"confirm you're not a bot"* (common on cloud servers), upload a `cookies.txt` in step 2 or use a local video file.
@@ -78,6 +81,8 @@ If YouTube links fail with *"confirm you're not a bot"* (common on cloud servers
 1. Install **Tailscale** (free) on this PC and on your phone/laptop, sign in with the same account: <https://tailscale.com/download>
 2. Double-click **`remote.bat`** → it starts ClipAi-X and prints a private `https://<your-pc>.ts.net` link.
 3. Open that link on your phone (Tailscale app ON). Only your own devices can open it. Keep the PC on.
+
+Tip: set `CLIPAIX_PASSWORD=yourpassword` before starting ClipAi-X to require a password on any setup.
 
 On the phone you can paste YouTube links or pick a video from your gallery, then download or post the Shorts.
 
