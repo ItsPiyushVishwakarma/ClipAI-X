@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — AI Shorts Maker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="bg-glow"></div>
+<header>
+  <div class="brand">
+    <div class="logo">✂</div>
+    <div>
+      <h1>{{ app_name }}</h1>
+      <p class="tag">Long video → viral 9:16 Shorts · 100% local · 100% free</p>
+    </div>
+  </div>
+  <div id="sys" class="sys"></div>
+</header>
+
+<main>
+  <section class="card" id="create">
+    <form id="form">
+      <label class="lbl">YouTube link</label>
+      <div class="url-row">
+        <input id="url" name="url" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+        <label class="file-btn" title="Or use a video file from your PC">
+          📁 <span id="file-name">Local file</span>
+          <input id="file" name="file" type="file" accept="video/*" hidden>
+        </label>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label class="lbl">Number of Shorts <b id="num-val">5</b></label>
+          <input type="range" id="num_clips" name="num_clips" min="1" max="15" value="5">
+          <div class="chips" data-for="num_clips">
+            <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+            <button type="button" data-v="5" class="on">5</button><button type="button" data-v="6">6</button>
+            <button type="button" data-v="7">7</button><button type="button" data-v="10">10</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">Length of each Short</label>
+          <select name="clip_length">
+            <option value="30">~30 seconds</option>
+            <option value="45">~45 seconds</option>
+            <option value="60" selected>~1 minute</option>
+            <option value="90">~1.5 minutes</option>
+            <option value="120">~2 minutes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Download quality (source)</label>
+          <select name="source_quality">
+            <option value="2160" selected>4K (2160p) — best for crisp Shorts</option>
+            <option value="1440">2K (1440p)</option>
+            <option value="1080">Full HD (1080p) — faster</option>
+            <option value="720">HD (720p) — fastest</option>
+            <option value="0">Max available (8K if exists)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Export quality (9:16 Short)</label>
+          <select name="export_res">
+            <option value="720">720 × 1280 (HD)</option>
+            <option value="1080" selected>1080 × 1920 (Full HD) — recommended</option>
+            <option value="1440">1440 × 2560 (2K)</option>
+            <option value="2160">2160 × 3840 (4K)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Subtitle language</label>
+          <select name="sub_lang">
+            <option value="auto" selected>Auto (English audio → English, Hindi audio → Hinglish)</option>
+            <option value="en">English</option>
+            <option value="hinglish">Hinglish (Roman Hindi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Subtitle style</label>
+          <select name="sub_style" id="sub_style">
+            {% for k, label in styles.items() %}<option value="{{ k }}" {% if k == 'viral' %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            <option value="none">No subtitles</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Subtitle position</label>
+          <select name="sub_position">
+            <option value="lower" selected>Lower third (recommended)</option>
+            <option value="middle">Middle</option>
+            <option value="bottom">Bottom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">9:16 framing</label>
+          <select name="layout">
+            <option value="auto" selected>Auto (track speaker, else blur-fill)</option>
+            <option value="face">Always follow speaker's face</option>
+            <option value="center">Center crop</option>
+            <option value="blur">Full frame + blurred background</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">AI accuracy (speech-to-text)</label>
+          <select name="whisper_quality">
+            <option value="fast">Fast — quickest, rougher subtitles</option>
+            <option value="balanced" selected>Balanced — recommended (Hindi: turbo subtitles on chosen clips)</option>
+            <option value="best">Best — most careful subtitles (slower on CPU)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="sub-preview" id="sub-preview"><span>THIS IS</span> <span class="act">HOW</span> <span>IT LOOKS</span></div>
+        <label class="check"><input type="checkbox" name="use_llm" value="1" checked> Use local AI (Ollama) to pick moments & write titles, if installed</label>
+      </div>
+
+      <button class="go" id="go" type="submit">⚡ Create Shorts</button>
+    </form>
+  </section>
+
+  <section class="card hidden" id="progress-card">
+    <div class="prog-head">
+      <div>
+        <h2 id="stage">Starting…</h2>
+        <p class="muted" id="video-title"></p>
+      </div>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div class="bar"><div id="bar"></div></div>
+    <details><summary>Show details</summary><pre id="logs"></pre></details>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="results-head">
+      <h2>Your Shorts</h2>
+      <div class="row-gap">
+        <a class="btn" id="zip" href="#">⬇ Download all (.zip)</a>
+        <button class="btn ghost" id="yt-connect">▶ Connect YouTube</button>
+      </div>
+    </div>
+    <div class="clips" id="clips"></div>
+  </section>
+</main>
+
+<dialog id="yt-dialog">
+  <form method="dialog" id="yt-form">
+    <h3>Post to YouTube Shorts</h3>
+    <label class="lbl">Title</label>
+    <input name="title" maxlength="100" required>
+    <label class="lbl">Description</label>
+    <textarea name="description" rows="5"></textarea>
+    <div class="grid2">
+      <div><label class="lbl">Visibility</label>
+        <select name="privacy"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></div>
+      <div><label class="lbl">Schedule (optional)</label><input type="datetime-local" name="publish_at"></div>
+    </div>
+    <p class="muted small" id="yt-msg"></p>
+    <div class="row-gap end">
+      <button value="cancel" class="btn ghost">Cancel</button>
+      <button value="ok" class="btn" id="yt-send">Upload</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="subs-dialog">
+  <form method="dialog">
+    <h3>✏ Fix subtitles</h3>
+    <p class="muted small">Correct any word or spelling, then re-render. Timing stays in sync with the speech.</p>
+    <div id="subs-list" class="subs-list"></div>
+    <label class="lbl">Style</label>
+    <select id="subs-style">
+      {% for k, label in styles.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}
+      <option value="none">No subtitles</option>
+    </select>
+    <div class="row-gap end">
+      <button value="cancel" class="btn ghost">Cancel</button>
+      <button class="btn" id="subs-save">Save &amp; re-render</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <span>{{ app_name }} v{{ version }}</span> ·
+  <span>Developed by <b class="author">{{ author }}</b></span> ·
+  <span class="muted">Runs fully offline on your PC — powered by open-source yt-dlp, Whisper, FFmpeg & OpenCV</span>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

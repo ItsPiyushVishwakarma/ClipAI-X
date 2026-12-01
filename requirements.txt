@@ -1,0 +1,11 @@
+# ClipAi-X — all free & open-source
+flask>=3.0
+yt-dlp[default]>=2025.11.12   # YouTube downloader (+ EJS challenge solver)
+deno>=2.4                     # JavaScript runtime yt-dlp needs for YouTube
+faster-whisper>=1.1.1         # offline speech-to-text (Whisper)
+opencv-python-headless>=4.9,<5   # YuNet face detection + scene cuts
+numpy>=1.26
+requests>=2.31
+google-api-python-client>=2.120   # YouTube upload (optional)
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2

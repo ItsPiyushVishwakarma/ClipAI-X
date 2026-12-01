@@ -1,0 +1,17 @@
+ClipAi-X v1.1.0 - Developed by Piyush
+=====================================
+
+Windows:
+  1. Unzip this folder anywhere (e.g. Desktop).
+  2. Double-click  setup.bat   (one time, needs internet, ~5-10 min).
+  3. Double-click  run.bat     -> your browser opens http://127.0.0.1:7860
+
+macOS / Linux:
+  chmod +x setup.sh run.sh && ./setup.sh && ./run.sh
+
+Use it from your phone anywhere (private, free):
+  Install Tailscale on this PC + your phone (same account), then double-click remote.bat.
+No PC? Run it free on Google Colab: ClipAi-X_Colab.ipynb (see README).
+
+Everything is free and runs on your own computer.
+Posting to YouTube needs a one-time free Google setup: see README.md -> "YouTube upload setup".
